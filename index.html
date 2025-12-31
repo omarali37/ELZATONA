@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة زتونة الذكية | V6.2 Responsive Library</title>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        dark: { 950: '#020617', 900: '#0B1121', 800: '#151E32', 700: '#2A3B55' },
+                        brand: { 
+                            cyan: '#06b6d4', 
+                            blue: '#84cc16', 
+                            purple: '#3f6212', 
+                            rose: '#f43f5e', 
+                            amber: '#f59e0b', 
+                            emerald: '#65a30d'
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'fade-in': 'fadeIn 1s ease-out forwards',
+                    },
+                    keyframes: {
+                        float: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-10px)' } },
+                        fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@200;300;400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #020617; color: #f8fafc; overflow-x: hidden; padding-bottom: 120px; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        .glass-card { background: rgba(21, 30, 50, 0.6); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3); transition: all 0.3s ease; }
+        .glass-card:hover { transform: translateY(-3px); border-color: rgba(255, 255, 255, 0.15); }
+        .card-flip-container { perspective: 1000px; }
+        .card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.8s; transform-style: preserve-3d; }
+        .card-flip-container.flipped .card-inner { transform: rotateY(180deg); }
+        .card-front, .card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 1rem; }
+        .card-back { transform: rotateY(180deg); }
+        .stack-item-enter { animation: slideIn 0.3s ease-out forwards; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        .checkbox-wrapper input:checked + div { background-color: #65a30d; border-color: #65a30d; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .bg-grid-pattern { background-image: linear-gradient(to right, #1e293b 1px, transparent 1px), linear-gradient(to bottom, #1e293b 1px, transparent 1px); background-size: 40px 40px; mask-image: radial-gradient(circle at center, black 40%, transparent 100%); }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-emerald selection:text-white">
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // --- API CONFIG ---
+        const apiKey = ""; 
+        const MODEL_CHAT = "gemini-2.5-flash-preview-09-2025";
+
+        const fetchGemini = async (prompt, isJson = false) => {
+            if (!apiKey) {
+                if(isJson) return new Promise(r => setTimeout(() => r({q: "Mock Question: Complexity of Binary Search?", options: ["O(n)", "O(log n)", "O(1)", "O(n^2)"], correct: 1, explanation: "Splits space in half each time."}), 1500));
+                return "⚠️ يرجى إضافة مفتاح API ليعمل الذكاء الاصطناعي بشكل كامل.";
+            }
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_CHAT}:generateContent?key=${apiKey}`;
+            let finalPrompt = prompt;
+            if (isJson) finalPrompt += "\n\nRespond strictly in valid JSON format without markdown fencing.";
+
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: finalPrompt }] }] })
+                });
+                if (!res.ok) throw new Error(res.status);
+                const data = await res.json();
+                let text = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+                if (isJson) {
+                    text = text.replace(/```json|```/g, "").trim();
+                    return JSON.parse(text);
+                }
+                return text;
+            } catch (err) {
+                console.error(err);
+                return isJson ? {q: "Error", options: [], correct: 0, explanation: "Connection Error"} : "عذراً، حدث خطأ في الاتصال.";
+            }
+        };
+
+        // --- DATA ---
+        const STATIC_DATA = {
+            topics: [
+                { id: 1, name: "Stacks & Queues", score: 88, status: "critical", details: "LIFO/FIFO, Circular Queue, Postfix", history: [20, 50, 90, 95] },
+                { id: 2, name: "Trees (Binary & BST)", score: 82, status: "critical", details: "Traversals, Height, Properties", history: [15, 30, 85, 90] },
+                { id: 3, name: "Linked Lists", score: 65, status: "important", details: "Pointers, Doubly vs Singly", history: [60, 60, 65, 60] },
+                { id: 4, name: "Python Structures", score: 55, status: "important", details: "Mutability, List vs Tuple", history: [50, 40, 30, 20] },
+                { id: 5, name: "Complexity", score: 50, status: "important", details: "Big O, Time vs Space", history: [30, 40, 50, 50] },
+                { id: 6, name: "Sorting", score: 35, status: "secondary", details: "Bubble, Selection, Binary Search", history: [20, 20, 15, 10] }
+            ],
+            // 50 Questions Vault
+            essayQuestions: Array.from({length: 50}, (_, i) => ({
+                id: i+1,
+                topic: ["Complexity", "Stacks", "Queues", "Trees", "Linked Lists", "Python"][i % 6],
+                q: [
+                    "ما الفرق بين Big O و Big Omega و Big Theta؟", "اشرح مبدأ عمل Stack.", "قارن بين Array و Linked List.", "ما هي خصائص BST؟", "كيف تعمل Circular Queue؟", 
+                    "الفرق بين Tuple و List؟", "لماذا Quick Sort سريع؟", "شرط Binary Search؟", "ما هو Stack Overflow؟", "ما هو Collision؟",
+                    "كيف تحسب ارتفاع الشجرة؟", "ما هو Deque؟", "شرح Infix to Postfix.", "تعقيد الوصول في Hash Table؟", "الفرق بين BFS و DFS؟",
+                    "ما هو Priority Queue؟", "كيف تكتشف Cycle في List؟", "ما هي Sentinel Node؟", "الفرق بين Shallow و Deep Copy؟", "عيوب Dynamic Array؟",
+                    "ما هو AVL Tree؟", "شرح Merge Sort.", "ما هو Stable Sort؟", "تطبيقات Graph؟", "ما هو Recursion؟",
+                    "الفرق بين Class و Object؟", "ما هو Encapsulation؟", "ما هو Polymorphism؟", "ما هو Inheritance؟", "ما هو Abstraction؟",
+                    "شرح Greedy Algorithm.", "شرح Divide and Conquer.", "شرح Dynamic Programming.", "ما هو Memoization؟", "ما هو Backtracking؟",
+                    "الفرق بين Min-Heap و Max-Heap؟", "كيف نمثل Heap في Array؟", "ما هو Tree Traversal؟", "شرح Pre-order.", "شرح Post-order.",
+                    "شرح In-order.", "ما هو Binary Search؟", "ما هو Linear Search؟", "تعقيد Bubble Sort؟", "تعقيد Selection Sort؟",
+                    "تعقيد Insertion Sort؟", "ما هو Hashing؟", "ما هو Hash Function؟", "ما هو Load Factor؟", "ما هو Rehashing؟"
+                ][i],
+                points: ["نقطة توضيحية 1: المفهوم الأساسي.", "نقطة توضيحية 2: التعقيد الزمني.", "نقطة توضيحية 3: مثال عملي."]
+            })),
+            // --- NEW: DIVERSE PROMPT LIBRARY ---
+            aiPromptsList: [
+                {
+                    category: "🧠 الفهم العميق (Understanding)",
+                    items: [
+                        { title: "شرح فاينمان", prompt: "اشرح لي [الموضوع] بأسلوب ريتشارد فاينمان: ابدأ بمثال بسيط من الحياة، ثم انتقل للتعريف التقني، وأخيراً اشرح كيف يتم تمثيله في الذاكرة.", icon: "graduation-cap" },
+                        { title: "شرح للأطفال (ELI5)", prompt: "اشرح لي [الموضوع] وكأنني طفل عمره 5 سنوات. استخدم تشبيهات بسيطة وتجنب المصطلحات المعقدة.", icon: "smile" },
+                        { title: "خريطة ذهنية", prompt: "أنشئ خريطة ذهنية نصية (Text-based Mind Map) لموضوع [الموضوع]. ابدأ بالمفهوم الرئيسي وتفرع للأنواع والعمليات.", icon: "git-fork" }
+                    ]
+                },
+                {
+                    category: "🕵️ تحليل الكود (Tracing)",
+                    items: [
+                        { title: "المحقق الجنائي", prompt: "تصرف كمحقق برمجيات. سأعطيك كود بايثون عن [الموضوع]. ابحث عن 'حالات الفشل' (Edge Cases) واشرح كيف نصلحها.", icon: "search" },
+                        { title: "محاكي التتبع", prompt: "أنت الآن مفسر كود. اكتب كوداً معقداً عن [الموضوع]. توقف عند كل خطوة واسألني عن قيم المتغيرات. صحح لي إذا أخطأت.", icon: "terminal" },
+                        { title: "تتبع الذاكرة", prompt: "اشرح كيف يتم تخزين [هيكل البيانات] في الذاكرة (Stack vs Heap). ارسم (ASCII Art) كيف تتغير الروابط عند الإضافة/الحذف.", icon: "cpu" }
+                    ]
+                },
+                {
+                    category: "📝 الامتحانات (Exams)",
+                    items: [
+                        { title: "الجلاد (Exam Maker)", prompt: "تصرف كواضع امتحانات صارم. ولد لي 3 أسئلة MCQ خادعة حول [الموضوع]. لا تظهر الإجابة إلا بعد أن أحاول.", icon: "file-question" },
+                        { title: "سؤال 'ماذا لو'", prompt: "اطرح علي سؤالاً نظرياً بصيغة 'ماذا لو؟' (مثلاً: ماذا لو استخدمنا Queue بدلاً من Stack في DFS؟).", icon: "help-circle" }
+                    ]
+                },
+                {
+                    category: "⚖️ المقارنات (Comparison)",
+                    items: [
+                        { title: "مقارنة المهندسين", prompt: "قارن تقنياً بين [X] و [Y]. قارن من حيث: استهلاك الذاكرة الفعلي، الأداء مع الكاش، والتعقيد في أسوأ الحالات.", icon: "scale" },
+                        { title: "مقابلة عمل", prompt: "تخيل أنك تجري معي مقابلة في Google. اسألني سؤالاً عن [الموضوع] وكيفية تحسينه (Optimization).", icon: "briefcase" }
+                    ]
+                }
+            ],
+            // Prompt Generator Logic
+            promptTemplates: {
+                tracing: "أريدك أن تتصرف كمحاكي للغة بايثون. سأعطيك كود عن [TOPIC] فيه [DETAILS]. اسألني عن النتيجة النهائية.",
+                math: "اشرح الصيغة الرياضية لـ [TOPIC] مع استنتاج واشتقاق القانون.",
+                concept: "قارن بعمق بين [TOPIC] و [COMPARE_WITH] من حيث الذاكرة والسرعة."
+            },
+            flashcards: [
+                { q: "Max nodes in tree height h?", a: "2^(h+1) - 1" },
+                { q: "Array Access Time?", a: "O(1)" },
+                { q: "Stack Principle?", a: "LIFO" },
+                { q: "Queue Principle?", a: "FIFO" },
+                { q: "Is Tuple Mutable?", a: "No" },
+                { q: "Pre-order Order?", a: "Root -> Left -> Right" }
+            ],
+            predictions: [
+                { id: 1, title: "Stack Tracing", prob: 95, desc: "تتبع عمليات Push/Pop.", type: "Tracing" },
+                { id: 2, title: "Tree Math", prob: 90, desc: "حساب العقد والارتفاع.", type: "Math" },
+                { id: 3, title: "Circular Queue", prob: 85, desc: "حركة المؤشرات.", type: "Concept" },
+                { id: 4, title: "Complexity", prob: 80, desc: "مقارنة O(1) vs O(n).", type: "Analysis" }
+            ],
+            studyPlan: {
+                emergency: [{ text: "Stacks: Push/Pop Tracing", type: "red" }, { text: "Trees: Max Nodes Law", type: "red" }, { text: "Queue: Circular Logic", type: "red" }, { text: "Complexity: Comparison", type: "yellow" }, { text: "Python: Basics", type: "yellow" }],
+                mastery: [
+                    { text: "Stacks: Infix to Postfix", type: "red" }, { text: "Stacks: Overflow Handling", type: "red" }, 
+                    { text: "Queues: Circular Implementation", type: "red" }, { text: "Trees: Height vs Nodes", type: "red" }, 
+                    { text: "Trees: All Traversals", type: "red" }, { text: "Linked Lists: Implementation", type: "yellow" }, 
+                    { text: "Linked Lists: Doubly Linked", type: "yellow" }, { text: "Complexity: Big O Calculation", type: "yellow" }, 
+                    { text: "Python: Deep Copy", type: "green" }, { text: "Sorting: Merge Sort", type: "green" },
+                    { text: "Searching: Binary Search", type: "green" }, { text: "Testing: Unit Tests", type: "green" }
+                ]
+            }
+        };
+
+        // --- WELCOME SCREEN COMPONENT ---
+        const WelcomeScreen = ({ onStart }) => (
+            <div className="fixed inset-0 z-[100] bg-[#020617] flex flex-col items-center justify-center text-center p-6 animate-fade-in overflow-y-auto">
+                <div className="absolute inset-0 bg-grid-pattern opacity-10 pointer-events-none"></div>
+                <div className="w-[300px] md:w-[500px] h-[300px] md:h-[500px] bg-brand-emerald/10 rounded-full blur-[80px] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-pulse-slow"></div>
+                
+                <div className="relative z-10 max-w-2xl py-10">
+                    <div className="mb-6 inline-block p-4 rounded-full bg-white/5 border border-brand-emerald/30 backdrop-blur-md shadow-2xl shadow-brand-emerald/10">
+                        {/* Olive Icon SVG */}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-12 h-12 md:w-16 md:h-16 text-brand-emerald">
+                            <path d="M12 22c4.97 0 9-4.03 9-9 0-4.97-4.03-9-9-9-4.97 0-9 4.03-9 9 0 4.97 4.03 9 9 9z" fill="currentColor" fillOpacity="0.2" stroke="none" />
+                            <path d="M12 22c4.97 0 9-4.03 9-9 0-4.97-4.03-9-9-9-4.97 0-9 4.03-9 9 0 4.97 4.03 9 9 9z" />
+                            <path d="M13.5 3c1.5 0 4 2 4 5" />
+                            <path d="M13.5 3c-1.5 2-1.5 5-1.5 5" />
+                            <ellipse cx="10" cy="10" rx="3" ry="1.5" fill="white" fillOpacity="0.3" stroke="none" transform="rotate(-45 10 10)" />
+                        </svg>
+                    </div>
+                    
+                    <h1 className="text-3xl md:text-6xl font-black text-white mb-6 leading-tight drop-shadow-lg">
+                        وَلَسَوْفَ يُعْطِيكَ رَبُّكَ <br/>
+                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-emerald to-brand-cyan">فَتَرْضَى</span>
+                    </h1>
+                    
+                    <div className="space-y-4 text-slate-300 text-base md:text-lg leading-relaxed mb-8 bg-dark-900/50 p-6 rounded-3xl border border-white/5 backdrop-blur-sm mx-4 md:mx-0">
+                        <p>
+                            يا صديقي، لا تقلق على رزقٍ كُتب لك قبل أن تُخلق، ولا على درجةٍ رُصدت في اللوح المحفوظ قبل أن تمسك القلم.
+                        </p>
+                        <p className="font-bold text-white text-xl">
+                            "وَأَن لَّيْسَ لِلْإِنسَانِ إِلَّا مَا سَعَىٰ"
+                        </p>
+                        <p>
+                            أنت مطالب بالسعي فقط، والنتيجة بيد الله. اهدأ، وتنفس، وتوكل على الحي الذي لا يموت. نحن هنا لنأخذ بالأسباب، والتوفيق من عند الله.
+                        </p>
+                        <div className="mt-4 pt-4 border-t border-white/10">
+                            <p className="text-brand-emerald text-sm font-bold flex items-center justify-center gap-2">
+                                <i data-lucide="info" className="w-4 h-4"></i>
+                                تنويه: تم بناء محتوى هذا الموقع بناءً على تحليل دقيق وشامل للامتحانات السابقة.
+                            </p>
+                        </div>
+                    </div>
+
+                    <button 
+                        onClick={onStart}
+                        className="group relative px-8 py-4 bg-brand-emerald text-white rounded-2xl font-bold text-lg md:text-xl overflow-hidden transition-all hover:scale-105 hover:shadow-[0_0_40px_rgba(101,163,13,0.4)]"
+                    >
+                        <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
+                        <span className="relative flex items-center gap-3">
+                            توكلت على الله - ابدأ المذاكرة
+                            <i data-lucide="arrow-left" className="w-6 h-6"></i>
+                        </span>
+                    </button>
+                </div>
+            </div>
+        );
+
+        // --- SUB-COMPONENTS ---
+
+        const NavButton = ({ active, onClick, label, icon }) => (
+            <button onClick={onClick} className={`flex flex-col items-center gap-1 p-2 min-w-[3.5rem] md:min-w-[4rem] transition-all ${active ? "text-brand-emerald scale-110" : "text-slate-400 hover:text-white"}`}>
+                <div className={`p-2 rounded-xl transition-all ${active ? "bg-brand-emerald/20" : "bg-transparent"}`}>{icon}</div>
+                <span className="text-[9px] md:text-[10px] font-bold">{label}</span>
+            </button>
+        );
+
+        const StatCard = ({ title, value, sub, color }) => {
+            const colors = { rose: "text-brand-rose bg-brand-rose/10 border-r-brand-rose", blue: "text-brand-blue bg-brand-blue/10 border-r-brand-blue", emerald: "text-brand-emerald bg-brand-emerald/10 border-r-brand-emerald" };
+            return (
+                <div className={`glass-card p-6 rounded-3xl border-r-4 ${colors[color].split(' ').pop()} relative overflow-hidden group`}>
+                    <div className="relative z-10">
+                        <span className={`px-3 py-1 rounded-full text-[10px] font-bold border uppercase tracking-widest ${colors[color].split(' ')[0]} border-current opacity-80`}>{title}</span>
+                        <div className="text-3xl font-black text-white mt-4 mb-1">{value}</div>
+                        <div className={`font-bold text-sm ${colors[color].split(' ')[0]}`}>{sub}</div>
+                    </div>
+                </div>
+            );
+        };
+
+        const EssayCard = ({ question }) => {
+            const [isOpen, setIsOpen] = useState(false);
+            return (
+                <div className="glass-card rounded-2xl overflow-hidden mb-4 border-l-4 border-l-brand-purple hover:border-l-brand-emerald transition-all duration-300">
+                    <button onClick={() => setIsOpen(!isOpen)} className="w-full text-right p-6 flex items-start gap-4 hover:bg-white/5 transition-colors group">
+                        <div className="p-3 rounded-xl bg-dark-900 border border-slate-700 text-brand-purple mt-1 flex-shrink-0"><i data-lucide="file-text" className="w-5 h-5"></i></div>
+                        <div className="flex-1">
+                            <div className="text-[10px] text-slate-400 font-bold uppercase mb-1 tracking-wider">{question.topic}</div>
+                            <h3 className="text-base md:text-lg font-bold text-white leading-relaxed group-hover:text-brand-emerald transition-colors">{question.q}</h3>
+                        </div>
+                        <i data-lucide="chevron-down" className={`w-5 h-5 text-slate-500 transition-transform ${isOpen ? 'rotate-180' : ''}`}></i>
+                    </button>
+                    {isOpen && (
+                        <div className="p-6 pt-0 bg-dark-900/50 animate-fade-in">
+                            <div className="h-px w-full bg-white/5 mb-4"></div>
+                            <ul className="space-y-3">
+                                {question.points.map((point, idx) => (
+                                    <li key={idx} className="flex items-start gap-3 text-slate-300 text-sm p-2 rounded-lg hover:bg-white/5">
+                                        <div className="mt-1.5 w-1.5 h-1.5 rounded-full bg-brand-emerald shadow-[0_0_5px_currentColor] flex-shrink-0"></div><span>{point}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const PromptLibrary = () => {
+            const [copied, setCopied] = useState(null);
+            const handleCopy = (text, i) => { navigator.clipboard.writeText(text); setCopied(i); setTimeout(() => setCopied(null), 2000); };
+            
+            return (
+                <div className="space-y-8 animate-fade-in">
+                    <div className="bg-gradient-to-r from-brand-emerald/20 to-brand-purple/20 p-6 rounded-3xl border border-white/10 flex flex-col md:flex-row items-center gap-6 text-center md:text-right">
+                        <div className="p-4 bg-brand-emerald rounded-2xl shadow-lg"><i data-lucide="sparkles" className="text-white w-8 h-8"></i></div>
+                        <div>
+                            <h2 className="text-2xl font-bold text-white mb-2">مكتبة البرومبتات الذكية</h2>
+                            <p className="text-slate-300 leading-relaxed">انسخ هذه الأوامر واستخدمها مع ChatGPT أو Gemini لتحصل على تجربة تعليمية فائقة.</p>
+                        </div>
+                    </div>
+
+                    {STATIC_DATA.aiPromptsList.map((category, catIdx) => (
+                        <div key={catIdx}>
+                            <h3 className="text-lg md:text-xl font-bold text-brand-emerald mb-4 flex items-center gap-2 px-2">
+                                <span className="w-2 h-6 md:h-8 bg-brand-emerald rounded-full"></span>
+                                {category.category}
+                            </h3>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {category.items.map((item, idx) => {
+                                    const uniqueId = `${catIdx}-${idx}`;
+                                    return (
+                                        <div key={idx} className="glass-card p-5 rounded-2xl group hover:border-brand-emerald/30 transition-all flex flex-col">
+                                            <div className="flex justify-between items-start mb-3 relative z-10">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="p-2 bg-dark-900 border border-slate-700 rounded-lg text-brand-emerald"><i data-lucide={item.icon} className="w-5 h-5"></i></div>
+                                                    <h4 className="font-bold text-white text-base md:text-lg">{item.title}</h4>
+                                                </div>
+                                                <button 
+                                                    onClick={() => handleCopy(item.prompt, uniqueId)} 
+                                                    className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all flex items-center gap-2 ${copied === uniqueId ? 'bg-brand-emerald/20 text-brand-emerald border-brand-emerald' : 'bg-dark-900 text-slate-400 border-slate-700 hover:border-brand-emerald hover:text-white'}`}
+                                                >
+                                                    {copied === uniqueId ? <><i data-lucide="check" className="w-3 h-3"></i> تم</> : <><i data-lucide="copy" className="w-3 h-3"></i> نسخ</>}
+                                                </button>
+                                            </div>
+                                            
+                                            <div className="bg-dark-900/50 p-3 rounded-xl border border-white/5 flex-1 relative group-hover:border-brand-emerald/30 transition-colors">
+                                                <p className="text-slate-300 text-xs md:text-sm leading-relaxed font-mono whitespace-pre-wrap">{item.prompt}</p>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    ))}
+                    <div className="mt-8"><PromptGenerator /></div>
+                </div>
+            );
+        };
+
+        const PromptGenerator = () => {
+            const [selectedTopic, setSelectedTopic] = useState("Binary Trees");
+            const [selectedType, setSelectedType] = useState("tracing");
+            const [generatedPrompt, setGeneratedPrompt] = useState("");
+            const [copied, setCopied] = useState(false);
+            
+            useEffect(() => {
+                let template = STATIC_DATA.promptTemplates[selectedType]; 
+                let details = selectedTopic === "Binary Trees" ? "حساب الارتفاع، عدد العقد" : selectedTopic === "Stacks & Queues" ? "Push/Pop" : "تعديل المؤشرات";
+                setGeneratedPrompt(template.replace("[TOPIC]", selectedTopic).replace("[DETAILS]", details).replace("[COMPARE_WITH]", "Arrays"));
+            }, [selectedTopic, selectedType]);
+
+            const handleCopy = () => { navigator.clipboard.writeText(generatedPrompt); setCopied(true); setTimeout(() => setCopied(false), 2000); };
+            
+            return (
+                <div className="glass-card p-6 rounded-2xl border-t-2 border-brand-purple">
+                    <h3 className="text-lg md:text-xl font-bold text-white mb-4 flex items-center gap-2"><i data-lucide="wand-2" className="text-brand-purple"></i> مولد برومبت مخصص</h3>
+                    <div className="flex flex-col md:flex-row gap-4 mb-6">
+                        <select value={selectedTopic} onChange={(e) => setSelectedTopic(e.target.value)} className="w-full bg-dark-800 border border-slate-700 rounded-lg px-4 py-3 text-white focus:border-brand-emerald outline-none"><option>Binary Trees</option><option>Stacks & Queues</option><option>Linked Lists</option></select>
+                        <div className="flex-1 flex gap-2">
+                            {['tracing', 'math', 'concept'].map(type => (<button key={type} onClick={() => setSelectedType(type)} className={`flex-1 py-3 rounded-lg text-xs md:text-sm font-bold border transition-all ${selectedType === type ? 'bg-brand-emerald/20 border-brand-emerald text-brand-emerald' : 'bg-dark-800 border-slate-700 text-slate-400'}`}>{type === 'tracing' ? 'تتبع' : type === 'math' ? 'قوانين' : 'مفاهيم'}</button>))}
+                        </div>
+                    </div>
+                    <div className="relative group">
+                        <div className="bg-dark-900 p-5 rounded-xl border border-slate-700 font-mono text-xs md:text-sm text-slate-300 leading-relaxed min-h-[80px]">{generatedPrompt}</div>
+                        <button onClick={handleCopy} className="absolute top-4 left-4 bg-slate-800 hover:bg-brand-emerald text-white p-2 rounded-lg transition-colors shadow-lg border border-slate-600 group-hover:border-brand-emerald">{copied ? <i data-lucide="check" className="w-4 h-4"></i> : <i data-lucide="copy" className="w-4 h-4"></i>}</button>
+                    </div>
+                </div>
+            );
+        };
+
+        const QuizGen = () => {
+            const [quiz, setQuiz] = useState(null);
+            const [loading, setLoading] = useState(false);
+            const gen = async () => {
+                setLoading(true); setQuiz(null);
+                const q = await fetchGemini("Generate a hard multiple choice question about Data Structures. JSON: {q, options[], correct(index), explanation}", true);
+                if (q) setQuiz(q);
+                setLoading(false);
+            };
+            return (
+                <div className="glass-card p-6 rounded-2xl mb-8 bg-gradient-to-r from-brand-emerald/10 to-brand-purple/10">
+                    <div className="flex flex-col md:flex-row justify-between items-center mb-4 gap-4">
+                        <div className="text-center md:text-right">
+                            <h2 className="text-xl md:text-2xl font-bold text-white">مولد الاختبارات ✨</h2>
+                            <p className="text-slate-400 text-sm">أسئلة لا نهائية بالذكاء الاصطناعي</p>
+                        </div>
+                        <button onClick={gen} disabled={loading} className="w-full md:w-auto bg-white text-brand-emerald px-6 py-2 rounded-xl font-bold hover:shadow-lg transition-all flex items-center justify-center gap-2">{loading ? <i data-lucide="loader-2" className="animate-spin w-4 h-4"></i> : <i data-lucide="sparkles" className="w-4 h-4"></i>} سؤال جديد</button>
+                    </div>
+                    {quiz && (
+                        <div className="animate-fade-in border-t border-white/10 pt-4">
+                            <h3 className="text-base md:text-lg font-bold text-white mb-4 dir-ltr text-left">{quiz.q}</h3>
+                            <div className="grid gap-2 mb-4">
+                                {quiz.options.map((o, i) => <div key={i} className={`p-3 rounded-lg border text-left dir-ltr ${i === quiz.correct ? 'bg-brand-emerald/20 border-brand-emerald text-white' : 'bg-dark-900 border-slate-700 text-slate-300'}`}>{o} {i===quiz.correct && '✅'}</div>)}
+                            </div>
+                            <div className="text-xs md:text-sm text-slate-400 bg-dark-900 p-3 rounded-lg border border-white/5 dir-ltr text-left"><strong>Why?</strong> {quiz.explanation}</div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const StackSim = () => {
+            const [stack, setStack] = useState([]);
+            const [val, setVal] = useState('');
+            const push = () => { if (stack.length < 5) { setStack([...stack, val || Math.floor(Math.random()*99)]); setVal(''); } };
+            const pop = () => { setStack(stack.slice(0, -1)); };
+            return (
+                <div className="glass-card p-6 rounded-2xl border border-brand-emerald/30 mb-8">
+                    <h3 className="text-lg md:text-xl font-bold text-white mb-4 flex items-center gap-2"><i data-lucide="layers" className="text-brand-emerald"></i> محاكي المكدس</h3>
+                    <div className="flex flex-col md:flex-row gap-8 items-center">
+                        <div className="w-32 h-64 border-x-4 border-b-4 border-slate-700 rounded-b-xl flex flex-col-reverse p-2 bg-dark-900/50 gap-1">
+                            {stack.map((item, i) => <div key={i} className="w-full h-10 bg-brand-emerald rounded flex items-center justify-center text-white font-bold animate-[slideIn_0.3s_ease-out]">{item}</div>)}
+                        </div>
+                        <div className="flex-1 space-y-4 w-full">
+                            <div className="flex gap-2">
+                                <input type="number" value={val} onChange={e => setVal(e.target.value)} className="bg-dark-800 border border-slate-700 rounded-lg px-3 py-2 text-white w-20 text-center" placeholder="#" />
+                                <button onClick={push} className="flex-1 bg-brand-emerald hover:bg-emerald-600 text-white rounded-lg font-bold">PUSH</button>
+                                <button onClick={pop} className="flex-1 bg-brand-rose hover:bg-rose-600 text-white rounded-lg font-bold">POP</button>
+                            </div>
+                            <div className="text-sm text-slate-400 text-center md:text-right">Size: {stack.length}/5 | Top: {stack.length ? stack[stack.length-1] : 'None'}</div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const FlipFlashcard = ({ card }) => {
+            const [flipped, setFlipped] = useState(false);
+            return (
+                <div className={`card-flip-container h-56 w-full cursor-pointer group ${flipped ? 'flipped' : ''}`} onClick={() => setFlipped(!flipped)}>
+                    <div className="card-inner w-full h-full relative">
+                        <div className="card-front glass-card flex flex-col justify-center items-center p-6 border-t-2 border-t-brand-emerald/50">
+                            <div className="w-12 h-12 rounded-full bg-brand-emerald/10 flex items-center justify-center mb-4"><i data-lucide="help-circle" className="text-brand-emerald w-6 h-6"></i></div>
+                            <p className="text-center font-bold text-base md:text-lg text-slate-100">{card.q}</p>
+                            <div className="absolute bottom-4 text-[10px] text-slate-400 uppercase tracking-widest">اقلب البطاقة</div>
+                        </div>
+                        <div className="card-back bg-dark-900 border border-brand-emerald/30 flex flex-col justify-center items-center p-6">
+                            <p className="text-center font-bold text-brand-emerald text-base md:text-lg dir-ltr">{card.a}</p>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const ChecklistItem = ({ text, isChecked, onToggle }) => (
+            <label className="flex items-start gap-4 p-4 rounded-xl transition-all cursor-pointer group select-none border border-transparent hover:bg-white/5 hover:border-white/5 checkbox-wrapper">
+                <input type="checkbox" className="hidden" checked={isChecked} onChange={onToggle} />
+                <div className="mt-1 w-6 h-6 rounded-lg border-2 border-slate-600 flex items-center justify-center transition-all duration-300 shrink-0 group-hover:border-slate-500 shadow-inner bg-dark-900"><i data-lucide="check" className="w-4 h-4 text-white hidden stroke-[4]"></i></div>
+                <span className={`text-slate-200 text-sm md:text-base transition-all duration-300 ${isChecked ? 'line-through opacity-40 blur-[0.5px]' : 'group-hover:text-white'}`}>{text}</span>
+            </label>
+        );
+
+        const DonutChart = () => (
+            <div className="relative w-40 h-40 md:w-48 md:h-48 mx-auto group">
+                <div className="absolute inset-0 bg-brand-emerald/20 rounded-full blur-xl group-hover:bg-brand-emerald/30 transition-all duration-500"></div>
+                <svg viewBox="0 0 36 36" className="w-full h-full transform -rotate-90 relative z-10 drop-shadow-2xl">
+                    <path className="text-dark-800" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="2" />
+                    <path className="text-brand-rose" strokeDasharray="30, 100" strokeLinecap="round" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="2.5" />
+                    <path className="text-brand-emerald" strokeDasharray="25, 100" strokeDashoffset="-30" strokeLinecap="round" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="2.5" />
+                    <path className="text-brand-cyan" strokeDasharray="45, 100" strokeDashoffset="-55" strokeLinecap="round" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="2.5" />
+                </svg>
+                <div className="absolute inset-0 flex items-center justify-center flex-col z-20">
+                    <span className="text-xs text-slate-400 font-bold tracking-widest uppercase mb-1">Coverage</span>
+                    <span className="text-3xl md:text-4xl font-black text-white drop-shadow-md">100<span className="text-lg align-top text-brand-emerald">%</span></span>
+                </div>
+            </div>
+        );
+
+        const TrendSparkline = ({ data }) => (
+            <div className="flex items-end gap-1 h-8 w-24">
+                {data.map((val, idx) => <div key={idx} className={`w-full rounded-t-sm transition-all duration-500 ${idx === data.length - 1 ? 'bg-brand-emerald' : 'bg-slate-700'}`} style={{ height: `${(val / 100) * 100}%` }}></div>)}
+            </div>
+        );
+
+        const ProgressBar = ({ score, status }) => {
+            let colorClass = "from-brand-emerald to-emerald-400";
+            if (status === "critical") colorClass = "from-brand-rose to-rose-400";
+            if (status === "important") colorClass = "from-brand-amber to-amber-400";
+            return (
+                <div className="w-full bg-dark-900 rounded-full h-3 mt-3 border border-white/5 overflow-hidden p-[2px]">
+                    <div className={`h-full rounded-full bg-gradient-to-r ${colorClass} shadow-[0_0_10px_currentColor] transition-all duration-1000 ease-out relative`} style={{ width: `${score}%` }}></div>
+                </div>
+            );
+        };
+
+        // --- MAIN APP ---
+        const App = () => {
+            const [showWelcome, setShowWelcome] = useState(true);
+            const [tab, setTab] = useState('overview');
+            const [studyMode, setStudyMode] = useState('emergency');
+            const [tasks, setTasks] = useState(() => JSON.parse(localStorage.getItem('dsa_tasks') || '[]'));
+            useEffect(() => { lucide.createIcons(); localStorage.setItem('dsa_tasks', JSON.stringify(tasks)); }, [tab, tasks, showWelcome]);
+            const toggleTask = (t) => setTasks(p => p.includes(t) ? p.filter(i => i !== t) : [...p, t]);
+
+            if (showWelcome) return <WelcomeScreen onStart={() => setShowWelcome(false)} />;
+
+            return (
+                <div className="min-h-screen pb-24 relative">
+                    <div className="fixed inset-0 bg-grid-pattern opacity-30 pointer-events-none"></div>
+                    
+                    {/* Fixed Bottom Navbar */}
+                    <nav className="fixed bottom-0 left-0 right-0 z-50 glass-card rounded-t-3xl border-t border-white/10 flex justify-around p-2 backdrop-blur-xl">
+                        {[
+                            { id: 'overview', icon: <i data-lucide="bar-chart-2" className="w-5 h-5 md:w-6 md:h-6"></i>, label: 'تحليل' },
+                            { id: 'essay', icon: <i data-lucide="file-text" className="w-5 h-5 md:w-6 md:h-6"></i>, label: 'مقالي' },
+                            { id: 'predictions', icon: <i data-lucide="crosshair" className="w-5 h-5 md:w-6 md:h-6"></i>, label: 'توقعات' },
+                            { id: 'ai', icon: <i data-lucide="bot" className="w-5 h-5 md:w-6 md:h-6"></i>, label: 'AI' },
+                            { id: 'training', icon: <i data-lucide="dumbbell" className="w-5 h-5 md:w-6 md:h-6"></i>, label: 'تدريب' },
+                            { id: 'plan', icon: <i data-lucide="check-square" className="w-5 h-5 md:w-6 md:h-6"></i>, label: 'الخطة' }
+                        ].map(item => (
+                            <NavButton key={item.id} active={tab === item.id} onClick={() => setTab(item.id)} label={item.label} icon={item.icon} />
+                        ))}
+                    </nav>
+
+                    <header className="container mx-auto px-4 md:px-6 py-10 relative z-10 flex flex-col md:flex-row justify-between items-center gap-4">
+                        <div className="flex items-center gap-4">
+                            <div className="p-4 bg-dark-900 rounded-2xl border border-slate-700 shadow-2xl">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8 text-brand-emerald">
+                                    <path d="M12 22c4.97 0 9-4.03 9-9 0-4.97-4.03-9-9-9-4.97 0-9 4.03-9 9 0 4.97 4.03 9 9 9z" fill="currentColor" fillOpacity="0.2" stroke="none" />
+                                    <path d="M12 22c4.97 0 9-4.03 9-9 0-4.97-4.03-9-9-9-4.97 0-9 4.03-9 9 0 4.97 4.03 9 9 9z" />
+                                    <path d="M13.5 3c1.5 0 4 2 4 5" />
+                                </svg>
+                            </div>
+                            <div><h1 className="text-2xl md:text-3xl font-black text-white">زتونة <span className="text-gradient">DSA</span></h1><div className="text-xs text-slate-500 font-mono mt-1">V6.2 Responsive</div></div>
+                        </div>
+                    </header>
+
+                    <main className="container mx-auto px-4 md:px-6 max-w-7xl relative z-10 mb-20">
+                        {tab === 'overview' && (
+                            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 animate-fade-in">
+                                <div className="glass-card p-8 rounded-3xl lg:col-span-1 text-center border-t border-t-brand-emerald/30 flex flex-col justify-center">
+                                    <DonutChart />
+                                    <div className="text-slate-400 text-sm tracking-widest uppercase mt-4">تغطية المنهج</div>
+                                </div>
+                                <div className="lg:col-span-3 grid md:grid-cols-3 gap-6">
+                                    <StatCard title="الأخطر" value="Stacks" sub="28% من الدرجات" color="rose" />
+                                    <StatCard title="النمط" value="Tracing" sub="تتبع الكود" color="blue" />
+                                    <StatCard title="الذهبي" value="Big O" sub="التعقيد الزمني" color="emerald" />
+                                </div>
+                                <div className="lg:col-span-4 glass-card rounded-3xl p-6 md:p-8 border border-white/5">
+                                    <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-2"><i data-lucide="activity" className="text-brand-purple"></i> تفاصيل المواضيع</h2>
+                                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-1">
+                                        {STATIC_DATA.topics.map(t => (
+                                            <div key={t.id} className="p-4 rounded-xl bg-white/5 flex flex-col md:flex-row justify-between items-center gap-4 hover:bg-white/10 transition-colors">
+                                                <div className="text-center md:text-right w-full md:w-auto">
+                                                    <h3 className="font-bold text-white text-lg">{t.name}</h3>
+                                                    <p className="text-slate-400 text-xs">{t.details}</p>
+                                                </div>
+                                                <div className="w-full md:w-1/3"><ProgressBar score={t.score} status={t.status} /></div>
+                                                <div className="flex items-center gap-4 w-full md:w-auto justify-between md:justify-end">
+                                                    <TrendSparkline data={t.history} />
+                                                    <div className="text-2xl font-black text-slate-200">{t.score}%</div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {tab === 'essay' && (
+                            <div className="animate-fade-in space-y-6">
+                                <div className="bg-gradient-to-r from-brand-purple/20 to-brand-emerald/20 p-6 md:p-8 rounded-3xl border border-white/10 flex flex-col md:flex-row items-center gap-6 text-center md:text-right">
+                                    <div className="p-4 bg-brand-purple rounded-2xl"><i data-lucide="book-open" className="text-white w-8 h-8"></i></div>
+                                    <div><h2 className="text-2xl font-bold text-white">الزتونة المقالية (50 سؤال)</h2><p className="text-slate-300">بنك أسئلة شامل يغطي كل تفصيلة في المنهج.</p></div>
+                                </div>
+                                <div className="grid gap-4 max-w-5xl mx-auto">
+                                    {STATIC_DATA.essayQuestions.map(q => <EssayCard key={q.id} question={q} />)}
+                                </div>
+                            </div>
+                        )}
+
+                        {tab === 'predictions' && (
+                            <div className="grid md:grid-cols-2 gap-6 animate-fade-in">
+                                {STATIC_DATA.predictions.map(p => (
+                                    <div key={p.id} className="glass-card p-8 rounded-3xl relative overflow-hidden group hover:border-brand-emerald/40 transition-all">
+                                        <div className="relative z-10">
+                                            <div className="flex justify-between mb-4"><span className="bg-dark-900 px-3 py-1 rounded-lg text-xs font-bold text-slate-300 border border-slate-700">{p.type}</span><span className="text-3xl font-black text-brand-emerald">{p.prob}%</span></div>
+                                            <h3 className="text-xl font-bold text-white mb-2">{p.title}</h3>
+                                            <p className="text-slate-400 text-sm">{p.desc}</p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
+                        {tab === 'ai' && <PromptLibrary />}
+
+                        {tab === 'training' && (
+                            <div className="animate-fade-in">
+                                <QuizGen />
+                                <StackSim />
+                                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    {STATIC_DATA.flashcards.map((c, i) => (
+                                        <FlipFlashcard key={i} card={c} />
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {tab === 'plan' && (
+                            <div className="max-w-4xl mx-auto animate-fade-in space-y-8">
+                                <div className="flex gap-4 mb-8">
+                                    {['emergency', 'mastery'].map(mode => (
+                                        <div key={mode} className="flex-1 glass-card p-6 rounded-2xl border-t-4 border-t-brand-emerald">
+                                            <h3 className="text-xl font-bold text-white mb-4">{mode === 'emergency' ? '🚨 زتونة الطوارئ' : '🎓 زتونة الامتياز'}</h3>
+                                            <div className="space-y-3">
+                                                {STATIC_DATA.studyPlan[mode].map((t, i) => (
+                                                    <label key={i} className="flex items-start gap-3 cursor-pointer group">
+                                                        <input type="checkbox" className="mt-1" checked={tasks.includes(t.text)} onChange={() => toggleTask(t.text)} />
+                                                        <span className={`text-sm transition-all ${tasks.includes(t.text) ? 'text-slate-600 line-through' : 'text-slate-300 group-hover:text-white'}`}>{t.text}</span>
+                                                    </label>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </main>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
