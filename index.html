@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>منصة زتونة الذكية | V6.2 Responsive Library</title>
+    <title>منصة زتونة الذكية | V6.5 Full Answers</title>
     
     <!-- React & ReactDOM -->
     <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
@@ -121,56 +121,75 @@
                 { id: 5, name: "Complexity", score: 50, status: "important", details: "Big O, Time vs Space", history: [30, 40, 50, 50] },
                 { id: 6, name: "Sorting", score: 35, status: "secondary", details: "Bubble, Selection, Binary Search", history: [20, 20, 15, 10] }
             ],
-            // 50 Questions Vault
-            essayQuestions: Array.from({length: 50}, (_, i) => ({
-                id: i+1,
-                topic: ["Complexity", "Stacks", "Queues", "Trees", "Linked Lists", "Python"][i % 6],
-                q: [
-                    "ما الفرق بين Big O و Big Omega و Big Theta؟", "اشرح مبدأ عمل Stack.", "قارن بين Array و Linked List.", "ما هي خصائص BST؟", "كيف تعمل Circular Queue؟", 
-                    "الفرق بين Tuple و List؟", "لماذا Quick Sort سريع؟", "شرط Binary Search؟", "ما هو Stack Overflow؟", "ما هو Collision؟",
-                    "كيف تحسب ارتفاع الشجرة؟", "ما هو Deque؟", "شرح Infix to Postfix.", "تعقيد الوصول في Hash Table؟", "الفرق بين BFS و DFS؟",
-                    "ما هو Priority Queue؟", "كيف تكتشف Cycle في List؟", "ما هي Sentinel Node؟", "الفرق بين Shallow و Deep Copy؟", "عيوب Dynamic Array؟",
-                    "ما هو AVL Tree؟", "شرح Merge Sort.", "ما هو Stable Sort؟", "تطبيقات Graph؟", "ما هو Recursion؟",
-                    "الفرق بين Class و Object؟", "ما هو Encapsulation؟", "ما هو Polymorphism؟", "ما هو Inheritance؟", "ما هو Abstraction؟",
-                    "شرح Greedy Algorithm.", "شرح Divide and Conquer.", "شرح Dynamic Programming.", "ما هو Memoization؟", "ما هو Backtracking؟",
-                    "الفرق بين Min-Heap و Max-Heap؟", "كيف نمثل Heap في Array؟", "ما هو Tree Traversal؟", "شرح Pre-order.", "شرح Post-order.",
-                    "شرح In-order.", "ما هو Binary Search؟", "ما هو Linear Search؟", "تعقيد Bubble Sort؟", "تعقيد Selection Sort؟",
-                    "تعقيد Insertion Sort؟", "ما هو Hashing؟", "ما هو Hash Function؟", "ما هو Load Factor؟", "ما هو Rehashing؟"
-                ][i],
-                points: ["نقطة توضيحية 1: المفهوم الأساسي.", "نقطة توضيحية 2: التعقيد الزمني.", "نقطة توضيحية 3: مثال عملي."]
-            })),
-            // --- NEW: DIVERSE PROMPT LIBRARY ---
-            aiPromptsList: [
-                {
-                    category: "🧠 الفهم العميق (Understanding)",
-                    items: [
-                        { title: "شرح فاينمان", prompt: "اشرح لي [الموضوع] بأسلوب ريتشارد فاينمان: ابدأ بمثال بسيط من الحياة، ثم انتقل للتعريف التقني، وأخيراً اشرح كيف يتم تمثيله في الذاكرة.", icon: "graduation-cap" },
-                        { title: "شرح للأطفال (ELI5)", prompt: "اشرح لي [الموضوع] وكأنني طفل عمره 5 سنوات. استخدم تشبيهات بسيطة وتجنب المصطلحات المعقدة.", icon: "smile" },
-                        { title: "خريطة ذهنية", prompt: "أنشئ خريطة ذهنية نصية (Text-based Mind Map) لموضوع [الموضوع]. ابدأ بالمفهوم الرئيسي وتفرع للأنواع والعمليات.", icon: "git-fork" }
-                    ]
-                },
-                {
-                    category: "🕵️ تحليل الكود (Tracing)",
-                    items: [
-                        { title: "المحقق الجنائي", prompt: "تصرف كمحقق برمجيات. سأعطيك كود بايثون عن [الموضوع]. ابحث عن 'حالات الفشل' (Edge Cases) واشرح كيف نصلحها.", icon: "search" },
-                        { title: "محاكي التتبع", prompt: "أنت الآن مفسر كود. اكتب كوداً معقداً عن [الموضوع]. توقف عند كل خطوة واسألني عن قيم المتغيرات. صحح لي إذا أخطأت.", icon: "terminal" },
-                        { title: "تتبع الذاكرة", prompt: "اشرح كيف يتم تخزين [هيكل البيانات] في الذاكرة (Stack vs Heap). ارسم (ASCII Art) كيف تتغير الروابط عند الإضافة/الحذف.", icon: "cpu" }
-                    ]
-                },
-                {
-                    category: "📝 الامتحانات (Exams)",
-                    items: [
-                        { title: "الجلاد (Exam Maker)", prompt: "تصرف كواضع امتحانات صارم. ولد لي 3 أسئلة MCQ خادعة حول [الموضوع]. لا تظهر الإجابة إلا بعد أن أحاول.", icon: "file-question" },
-                        { title: "سؤال 'ماذا لو'", prompt: "اطرح علي سؤالاً نظرياً بصيغة 'ماذا لو؟' (مثلاً: ماذا لو استخدمنا Queue بدلاً من Stack في DFS؟).", icon: "help-circle" }
-                    ]
-                },
-                {
-                    category: "⚖️ المقارنات (Comparison)",
-                    items: [
-                        { title: "مقارنة المهندسين", prompt: "قارن تقنياً بين [X] و [Y]. قارن من حيث: استهلاك الذاكرة الفعلي، الأداء مع الكاش، والتعقيد في أسوأ الحالات.", icon: "scale" },
-                        { title: "مقابلة عمل", prompt: "تخيل أنك تجري معي مقابلة في Google. اسألني سؤالاً عن [الموضوع] وكيفية تحسينه (Optimization).", icon: "briefcase" }
-                    ]
-                }
+            // 50 Questions Vault - NOW WITH REAL ANSWERS
+            essayQuestions: [
+                // Complexity & Analysis
+                { id: 1, topic: "Complexity", q: "ما الفرق بين Big O و Big Omega و Big Theta؟", points: ["Big O: تمثل الحد الأعلى (Upper Bound) أو أسوأ حالة (Worst Case).", "Big Omega (Ω): تمثل الحد الأدنى (Lower Bound) أو أفضل حالة (Best Case).", "Big Theta (Θ): تمثل الحد الدقيق (Tight Bound) أو الحالة المتوسطة."] },
+                { id: 2, topic: "Complexity", q: "لماذا نهتم بـ Worst Case (Big O) أكثر من Best Case؟", points: ["لأنها تعطينا ضماناً بأن الكود لن يتجاوز وقتاً معيناً مهما كانت المدخلات سيئة.", "مهم جداً في الأنظمة الحرجة (Real-time systems) لتجنب الفشل المفاجئ.", "الـ Best Case غالباً ما تكون نادرة جداً وغير واقعية."] },
+                { id: 3, topic: "Complexity", q: "اشرح معنى أن خوارزمية لها تعقيد O(log n).", points: ["يعني أن وقت التنفيذ يزداد ببطء شديد مع زيادة البيانات.", "يحدث هذا عادة عندما نقسم مساحة البحث إلى النصف في كل خطوة.", "أشهر مثال: البحث الثنائي (Binary Search)."] },
+                { id: 4, topic: "Complexity", q: "تأثير Space Complexity على اختيار الخوارزمية؟", points: ["إذا كانت الذاكرة محدودة (مثل الأنظمة المدمجة)، قد نختار خوارزمية أبطأ قليلاً لكنها تستهلك ذاكرة أقل.", "هناك دائماً مقايضة (Trade-off) بين الوقت والمساحة."] },
+                { id: 5, topic: "Complexity", q: "التعقيد للوصول لعنصر في Array vs Linked List؟", points: ["Array: O(1) لأن العناصر مخزنة بجوار بعضها ويمكن حساب العنوان رياضياً.", "Linked List: O(n) لأننا يجب أن نمر على العقد واحدة تلو الأخرى عبر المؤشرات."] },
+                { id: 6, topic: "Complexity", q: "هل الثوابت تهم في Big O؟", points: ["لا، عند n الكبيرة جداً، الثوابت (مثل 2n أو n/2) تصبح غير مؤثرة.", "التركيز يكون على معدل النمو (Growth Rate)."] },
+                { id: 7, topic: "Complexity", q: "احسب تعقيد دالة Fibonacci باستخدام Recursion بدون Memoization.", points: ["التعقيد هو O(2^n).", "السبب: كل استدعاء للدالة يفرع استدعاءين جديدين، مما يخلق شجرة نمو أسي.", "هذا يعتبر سيئاً جداً وغير فعال."] },
+                { id: 8, topic: "Complexity", q: "ما هو Amortized Analysis؟", points: ["هو حساب متوسط تكلفة العملية الواحدة في سلسلة من العمليات.", "مثال: المصفوفة الديناميكية (Vector) قد تستغرق O(n) عند التوسيع، لكن هذا يحدث نادراً، فالمتوسط يكون O(1)."] },
+                
+                // Python & Arrays
+                { id: 9, topic: "Python", q: "الفرق بين Mutable و Immutable؟", points: ["Mutable: يمكن تعديل قيمتها في نفس مكان الذاكرة (مثل List, Dictionary, Set).", "Immutable: لا يمكن تعديلها، أي تغيير ينشئ كائناً جديداً (مثل Int, Tuple, String)."] },
+                { id: 10, topic: "Python", q: "لماذا البحث في Set أسرع من List؟", points: ["Set تستخدم Hash Table داخلياً، مما يجعل البحث O(1) في المتوسط.", "List تتطلب بحثاً خطياً (Loop) مما يجعل التعقيد O(n)."] },
+                { id: 11, topic: "Arrays", q: "عيوب المصفوفات الديناميكية (Dynamic Arrays)؟", points: ["تكلفة التوسيع (Resizing): عند الامتلاء، يجب نسخ كل العناصر لمكان جديد.", "حجز ذاكرة أكثر من المطلوب (Over-allocation) تحسباً للإضافة."] },
+                { id: 12, topic: "Python", q: "الفرق بين Shallow Copy و Deep Copy؟", points: ["Shallow Copy: ينسخ الهيكل الخارجي فقط، وتظل العناصر الداخلية تشير لنفس الذاكرة.", "Deep Copy: ينسخ الكائن وكل ما يحتويه بشكل متكرر (Recursively) لمكان جديد تماماً."] },
+                { id: 13, topic: "Python", q: "كيف تعمل Dictionary داخلياً؟", points: ["تعتمد على Hash Map.", "يتم حساب Hash للمفتاح (Key) لتحديد الموقع (Bucket) المناسب للتخزين."] },
+                { id: 14, topic: "Arrays", q: "كيف يحسب عنوان الذاكرة في Array؟", points: ["العنوان = عنوان البداية + (رقم العنصر × حجم العنصر).", "Address = Base + (Index * Size)."] },
+                { id: 15, topic: "Python", q: "ما هي استخدامات Tuple؟", points: ["تستخدم كمفاتيح للـ Dictionary (لأنها Immutable).", "لإرجاع قيم متعددة من دالة.", "لضمان عدم تغيير البيانات الثابتة."] },
+                { id: 16, topic: "Python", q: "ما هو List Comprehension؟", points: ["طريقة مختصرة وسريعة لإنشاء قوائم جديدة من قوائم موجودة.", "أسرع في الأداء من استخدام loops التقليدية في بايثون."] },
+
+                // Linked Lists
+                { id: 17, topic: "Linked Lists", q: "Singly vs Doubly Linked List؟", points: ["Singly: كل عقدة لها مؤشر واحد (Next)، تستهلك ذاكرة أقل.", "Doubly: كل عقدة لها مؤشرين (Next, Prev)، تسمح بالحركة في الاتجاهين والحذف الأسرع."] },
+                { id: 18, topic: "Linked Lists", q: "فائدة Circular Linked List؟", points: ["تفيد في تطبيقات الجدولة (Round Robin Scheduling).", "يمكن الوصول لأي عقدة من أي عقدة أخرى بالدوران."] },
+                { id: 19, topic: "Linked Lists", q: "اكتشاف Cycle في Linked List؟", points: ["باستخدام خوارزمية Floyd (السلحفاة والأرنب).", "مؤشر بطيء (خطوة) ومؤشر سريع (خطوتين)، إذا التقيا فهناك دائرة."] },
+                { id: 20, topic: "Linked Lists", q: "لماذا الحذف في Doubly أسرع؟", points: ["لأننا نمتلك مؤشراً للعقدة السابقة (Prev) مباشرة، فلا نحتاج للبحث عنها بـ O(n) كما في Singly."] },
+                { id: 21, topic: "Linked Lists", q: "ما هي Sentinel Node؟", points: ["عقدة وهمية (Dummy) توضع في بداية أو نهاية القائمة.", "تلغي الحاجة لكتابة شروط خاصة للتعامل مع القائمة الفارغة أو الرأس."] },
+                { id: 22, topic: "Linked Lists", q: "Binary Search في Linked List؟", points: ["غير ممكن عملياً (أو غير فعال) لأننا لا نستطيع الوصول للعنصر الأوسط مباشرة.", "التعقيد سيظل O(n)."] },
+                { id: 23, topic: "Linked Lists", q: "عكس قائمة Singly بمرور واحد؟", points: ["نحتاج 3 مؤشرات: السابق (Prev)، الحالي (Curr)، التالي (Next).", "في كل خطوة نعكس اتجاه السهم (Curr.next = Prev)."] },
+                { id: 24, topic: "Linked Lists", q: "متى Array ومتى Linked List؟", points: ["Array: عندما نعرف الحجم مسبقاً ونحتاج وصولاً سريعاً.", "Linked List: عندما يتغير الحجم كثيراً ونحتاج إضافة/حذف متكرر في المنتصف."] },
+                { id: 25, topic: "Linked Lists", q: "كيف تجد العقدة الوسطى بمرور واحد؟", points: ["مؤشر بطيء يتحرك خطوة، ومؤشر سريع يتحرك خطوتين.", "عندما يصل السريع للنهاية، يكون البطيء في المنتصف."] },
+                { id: 26, topic: "Linked Lists", q: "هل الذاكرة في Linked List متصلة؟", points: ["لا، العقد مبعثرة في الذاكرة (Heap) وترتبط ببعضها عن طريق المؤشرات (Pointers)."] },
+
+                // Stacks & Queues
+                { id: 27, topic: "Stacks", q: "مبدأ عمل Stack؟", points: ["LIFO (Last In First Out) - الداخل آخراً خارج أولاً.", "مثال: زر التراجع (Undo) في البرامج."] },
+                { id: 28, topic: "Queues", q: "مبدأ عمل Queue؟", points: ["FIFO (First In First Out) - الداخل أولاً خارج أولاً.", "مثال: طابور الطباعة أو خدمة العملاء."] },
+                { id: 29, topic: "Stacks", q: "تحويل Infix لـ Postfix؟", points: ["نستخدم Stack لتخزين المعاملات (Operators) مؤقتاً.", "نخرجها حسب أولويتها (Precedence) لضمان الترتيب الصحيح."] },
+                { id: 30, topic: "Queues", q: "مشكلة Linear Queue وحلها؟", points: ["المشكلة: عند حذف عناصر من البداية، تضيع المساحة ولا يمكن استخدامها.", "الحل: Circular Queue التي تربط النهاية بالبداية."] },
+                { id: 31, topic: "Stacks", q: "توازن الأقواس؟", points: ["عند فتح قوس نضعه في Stack.", "عند غلق قوس، نخرج من الـ Stack ونتأكد من التطابق.", "يجب أن يكون الـ Stack فارغاً في النهاية."] },
+                { id: 32, topic: "Queues", q: "Priority Queue؟", points: ["طابور لا يعتمد على الترتيب الزمني، بل على 'أهمية' العنصر.", "يتم تنفيذها بكفاءة باستخدام Heap."] },
+                { id: 33, topic: "Stacks", q: "Queue باستخدام 2 Stacks؟", points: ["Stack1 للإدخال (Enqueue).", "Stack2 للإخراج (Dequeue). ننقل العناصر من 1 إلى 2 فقط عندما يفرغ 2."] },
+                { id: 34, topic: "Stacks", q: "Stack Overflow؟", points: ["يحدث عند محاولة إضافة عنصر (Push) والذاكرة المخصصة للمكدس ممتلئة.", "شائع جداً في الـ Recursion اللانهائي."] },
+                { id: 35, topic: "Queues", q: "Deque؟", points: ["Double Ended Queue.", "طابور يسمح بالإضافه والحذف من كلا الطرفين (الأمام والخلف)."] },
+                { id: 36, topic: "Stacks", q: "Recursion و Stack؟", points: ["الـ Recursion يعتمد كلياً على 'System Call Stack' لتخزين حالة الدالة قبل الانتقال للدالة التالية."] },
+
+                // Trees
+                { id: 37, topic: "Trees", q: "General vs Binary Tree؟", points: ["General: العقدة يمكن أن يكون لها أي عدد من الأبناء.", "Binary: العقدة لها طفلان كحد أقصى (يسار ويمين)."] },
+                { id: 38, topic: "Trees", q: "Full vs Complete Binary Tree؟", points: ["Full: كل عقدة لها 0 أو 2 أبناء.", "Complete: ممتلئة تماماً من اليسار لليمين (مهمة للـ Heaps)."] },
+                { id: 39, topic: "Trees", q: "Binary Search Tree (BST)؟", points: ["شجرة مرتبة: كل ما هو يسار الجذر أصغر منه، وكل ما هو يمينه أكبر منه."] },
+                { id: 40, topic: "Trees", q: "طرق عبور الشجرة؟", points: ["Pre-order: جذر، يسار، يمين.", "In-order: يسار، جذر، يمين (يعطي قيماً مرتبة في BST).", "Post-order: يسار، يمين، جذر."] },
+                { id: 41, topic: "Trees", q: "حساب ارتفاع الشجرة؟", points: ["1 + القيمة العظمى بين ارتفاع اليسار وارتفاع اليمين.", "ارتفاع الورقة = 0."] },
+                { id: 42, topic: "Heaps", q: "Min-Heap vs Max-Heap؟", points: ["Min-Heap: الأب أصغر من أبنائه (الجذر هو الأصغر).", "Max-Heap: الأب أكبر من أبنائه (الجذر هو الأكبر)."] },
+                { id: 43, topic: "Trees", q: "BST vs Array للبحث؟", points: ["Array المرتبة تسمح ببحث سريع O(log n) لكن إضافتها بطيئة O(n).", "BST تسمح ببحث وإضافة وحذف سريع O(log n)."] },
+                { id: 44, topic: "Trees", q: "أقصى عدد عقد لارتفاع h؟", points: ["القانون هو: 2^(h+1) - 1."] },
+                { id: 45, topic: "Trees", q: "Expression Tree؟", points: ["شجرة تمثل معادلة حسابية.", "الأوراق هي الأرقام، والعقد الداخلية هي العمليات.", "Post-order يعطي صيغة Postfix."] },
+                { id: 46, topic: "Heaps", q: "تمثيل Heap في Array؟", points: ["الجذر في 0.", "الابن الأيسر: 2i + 1.", "الابن الأيمن: 2i + 2.", "الأب: (i-1) / 2."] },
+
+                // Sorting & General
+                { id: 47, topic: "Sorting", q: "Stable Sort؟", points: ["خوارزمية ترتيب تحافظ على الترتيب الأصلي للعناصر المتساوية.", "مهم عند الترتيب حسب معايير متعددة."] },
+                { id: 48, topic: "Sorting", q: "لماذا Quick Sort سريع؟", points: ["لأنه يعمل في مكانه (In-place) ويستفيد من الـ Cache بشكل ممتاز.", "المتوسط O(n log n)."] },
+                { id: 49, topic: "Hashing", q: "Collision Handling؟", points: ["Chaining: استخدام Linked List في كل خانة.", "Open Addressing: البحث عن خانة فارغة تالية."] },
+                { id: 50, topic: "Trees", q: "AVL Tree؟", points: ["شجرة BST متزنة ذاتياً (Self-Balancing).", "تضمن أن ارتفاع الشجرة يبقى O(log n) لتجنب السيناريو الأسوأ."] }
+            ],
+            aiPrompts: [
+                { title: "البروفيسور السقراطي", desc: "يسألك ليوصلك للإجابة.", prompt: "أريدك أن تلعب دور بروفيسور جامعي يتبع المنهج السقراطي. لا تعطني الإجابة المباشرة، بل اطرح أسئلة تقودني للحل.", icon: "graduation-cap" },
+                { title: "المحقق الجنائي", desc: "كشف الثغرات البرمجية.", prompt: "تصرف كمحقق برمجيات. سأعطيك كود، ابحث عن الـ Edge Cases وسيناريوهات الفشل.", icon: "search" },
+                { title: "محاكي الامتحان", desc: "أسئلة تتبع صعبة.", prompt: "ولد سؤال تتبع (Code Tracing) معقد لمكدس وشجرة. لا تظهر الحل فوراً.", icon: "file-question" },
+                { title: "شرح فاينمان", desc: "شرح مبسط وعميق.", prompt: "اشرح لي [الموضوع] بأسلوب فاينمان: ابدأ بمثال واقعي، ثم الذاكرة، ثم الكود.", icon: "lightbulb" }
             ],
             // Prompt Generator Logic
             promptTemplates: {
@@ -313,51 +332,25 @@
         const PromptLibrary = () => {
             const [copied, setCopied] = useState(null);
             const handleCopy = (text, i) => { navigator.clipboard.writeText(text); setCopied(i); setTimeout(() => setCopied(null), 2000); };
-            
             return (
-                <div className="space-y-8 animate-fade-in">
-                    <div className="bg-gradient-to-r from-brand-emerald/20 to-brand-purple/20 p-6 rounded-3xl border border-white/10 flex flex-col md:flex-row items-center gap-6 text-center md:text-right">
-                        <div className="p-4 bg-brand-emerald rounded-2xl shadow-lg"><i data-lucide="sparkles" className="text-white w-8 h-8"></i></div>
-                        <div>
-                            <h2 className="text-2xl font-bold text-white mb-2">مكتبة البرومبتات الذكية</h2>
-                            <p className="text-slate-300 leading-relaxed">انسخ هذه الأوامر واستخدمها مع ChatGPT أو Gemini لتحصل على تجربة تعليمية فائقة.</p>
-                        </div>
-                    </div>
-
-                    {STATIC_DATA.aiPromptsList.map((category, catIdx) => (
-                        <div key={catIdx}>
-                            <h3 className="text-lg md:text-xl font-bold text-brand-emerald mb-4 flex items-center gap-2 px-2">
-                                <span className="w-2 h-6 md:h-8 bg-brand-emerald rounded-full"></span>
-                                {category.category}
-                            </h3>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                {category.items.map((item, idx) => {
-                                    const uniqueId = `${catIdx}-${idx}`;
-                                    return (
-                                        <div key={idx} className="glass-card p-5 rounded-2xl group hover:border-brand-emerald/30 transition-all flex flex-col">
-                                            <div className="flex justify-between items-start mb-3 relative z-10">
-                                                <div className="flex items-center gap-3">
-                                                    <div className="p-2 bg-dark-900 border border-slate-700 rounded-lg text-brand-emerald"><i data-lucide={item.icon} className="w-5 h-5"></i></div>
-                                                    <h4 className="font-bold text-white text-base md:text-lg">{item.title}</h4>
-                                                </div>
-                                                <button 
-                                                    onClick={() => handleCopy(item.prompt, uniqueId)} 
-                                                    className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all flex items-center gap-2 ${copied === uniqueId ? 'bg-brand-emerald/20 text-brand-emerald border-brand-emerald' : 'bg-dark-900 text-slate-400 border-slate-700 hover:border-brand-emerald hover:text-white'}`}
-                                                >
-                                                    {copied === uniqueId ? <><i data-lucide="check" className="w-3 h-3"></i> تم</> : <><i data-lucide="copy" className="w-3 h-3"></i> نسخ</>}
-                                                </button>
-                                            </div>
-                                            
-                                            <div className="bg-dark-900/50 p-3 rounded-xl border border-white/5 flex-1 relative group-hover:border-brand-emerald/30 transition-colors">
-                                                <p className="text-slate-300 text-xs md:text-sm leading-relaxed font-mono whitespace-pre-wrap">{item.prompt}</p>
-                                            </div>
-                                        </div>
-                                    );
-                                })}
+                <div className="grid md:grid-cols-2 gap-4 animate-fade-in">
+                    {STATIC_DATA.aiPrompts.map((item, idx) => (
+                        <div key={idx} className="glass-card p-6 rounded-2xl group hover:border-brand-emerald/30 transition-all">
+                            <div className="flex justify-between items-start mb-4">
+                                <div className="flex items-center gap-3">
+                                    <div className="p-2 bg-dark-900 rounded-lg text-brand-emerald border border-slate-700"><i data-lucide={item.icon} className="w-5 h-5"></i></div>
+                                    <h3 className="font-bold text-white">{item.title}</h3>
+                                </div>
+                                <button onClick={() => handleCopy(item.prompt, idx)} className="text-xs bg-white/5 hover:bg-white/10 px-3 py-1 rounded-lg text-slate-300 transition-colors">{copied === idx ? 'تم' : 'نسخ'}</button>
+                            </div>
+                            <p className="text-xs text-slate-400 mb-3">{item.desc}</p>
+                            <div className="bg-dark-900/50 p-3 rounded-xl border border-white/5 text-xs text-slate-300 font-mono leading-relaxed relative overflow-hidden">
+                                <div className="absolute top-0 left-0 w-1 h-full bg-brand-emerald/50"></div>
+                                {item.prompt}
                             </div>
                         </div>
                     ))}
-                    <div className="mt-8"><PromptGenerator /></div>
+                    <div className="md:col-span-2 mt-4"><PromptGenerator /></div>
                 </div>
             );
         };
@@ -546,7 +539,7 @@
                                     <path d="M13.5 3c1.5 0 4 2 4 5" />
                                 </svg>
                             </div>
-                            <div><h1 className="text-2xl md:text-3xl font-black text-white">زتونة <span className="text-gradient">DSA</span></h1><div className="text-xs text-slate-500 font-mono mt-1">V6.2 Responsive</div></div>
+                            <div><h1 className="text-2xl md:text-3xl font-black text-white">زتونة <span className="text-gradient">DSA</span></h1><div className="text-xs text-slate-500 font-mono mt-1">V6.5 Full Answers</div></div>
                         </div>
                     </header>
 
@@ -587,7 +580,7 @@
                             <div className="animate-fade-in space-y-6">
                                 <div className="bg-gradient-to-r from-brand-purple/20 to-brand-emerald/20 p-6 md:p-8 rounded-3xl border border-white/10 flex flex-col md:flex-row items-center gap-6 text-center md:text-right">
                                     <div className="p-4 bg-brand-purple rounded-2xl"><i data-lucide="book-open" className="text-white w-8 h-8"></i></div>
-                                    <div><h2 className="text-2xl font-bold text-white">الزتونة المقالية (50 سؤال)</h2><p className="text-slate-300">بنك أسئلة شامل يغطي كل تفصيلة في المنهج.</p></div>
+                                    <div><h2 className="text-2xl font-bold text-white">الزتونة المقالية (50 سؤال)</h2><p className="text-slate-300">بنك أسئلة شامل مع إجابات نموذجية دقيقة.</p></div>
                                 </div>
                                 <div className="grid gap-4 max-w-5xl mx-auto">
                                     {STATIC_DATA.essayQuestions.map(q => <EssayCard key={q.id} question={q} />)}
